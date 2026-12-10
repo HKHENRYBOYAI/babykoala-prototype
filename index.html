@@ -212,7 +212,7 @@ const longDate = t => { const d=new Date(t); return `${d.getMonth()+1} 月 ${d.g
 const dayPart = t => { const h=new Date(t).getHours(); return h<11?'早安':h<17?'午安':'晚安'; };
 const sameDay = (a,b) => new Date(a).toDateString()===new Date(b).toDateString();
 const TASKS = {1:'註冊帳號',2:'跳過體驗並預約隔天行程',3:'查看寶寶的照片',4:'預約一次體驗行程',5:'臨時預約行程'};
-const TASKS_BY = {parent:TASKS, caregiver:{1:'註冊成為托育人員',2:'回傳照片並通知家長',3:'完成回程交接並回傳照片給值班中心'}, driver:{1:'註冊成為司機',2:'接取一張預約單',3:'接取臨時單',4:'完成臨時單接送'}};
+const TASKS_BY = {parent:TASKS, caregiver:{1:'註冊成為托育人員',2:'回傳照片並通知家長',3:'完成回程交接並回傳照片給值班中心'}, driver:{1:'註冊成為司機',2:'接取並完成一張預約單',3:'接取臨時單',4:'完成臨時單接送'}};
 const TRACK_NAME = {parent:'家長',caregiver:'托育人員',driver:'司機'};
 const taskName = (tr,k) => (TASKS_BY[tr]||TASKS)[k]||'';
 const sessionRows = s => { const out=[]; Object.entries(s.tasks||{}).forEach(([k,t])=>out.push(['parent',k,t])); Object.entries(s.roles||{}).forEach(([tr,o])=>Object.entries(o.tasks).forEach(([k,t])=>out.push([tr,k,t]))); return out; };
@@ -661,7 +661,7 @@ function advanceRole(){
     if (S.cgScene===2 && S.cg.done.o1){ setCgScene(3); startTask(3,'caregiver'); save(); toast(`時間來到 ${md(roleNow())} ${hm(roleNow())}・回程時間到了，你帶小安回到家門口`, 4200); }
     else if (S.cgScene===3 && S.cg.done.r1 && !S.cgEnd){ S.cgEnd=true; save(); roleEnd('你完成了今天的接送與照顧，BabyKoala 讓兼職托育變得簡單又安心！'); } }
   if (S.role==='driver' && S.dr){
-    if (S.drScene===2 && ['n','a','b'].some(k=>S.dr.accepted[k])){ setDrScene(3); startTask(3,'driver'); save(); toast(`時間來到 ${md(roleNow())} ${hm(roleNow())}・下午了，再接一單就收工`, 4200); }
+    if (S.drScene===2 && ['n','a','b'].some(k=>S.dr.done[k])){ setDrScene(3); startTask(3,'driver'); save(); toast(`預約單完成，收入已入帳・時間來到 ${md(roleNow())} ${hm(roleNow())}・下午了，再接一單就收工`, 4200); }
     else if (S.drScene===4 && S.dr.done.t && !S.drEnd){ S.drEnd=true; save(); roleEnd('你完成了臨時單，平安把托育員和小朋友送到據點。今天辛苦了！'); } }
 }
 
@@ -754,9 +754,9 @@ SCREENS.cg_me = () => `<div class="pad"><h1 style="font-size:22px;margin:6px 0 1
 // ===== driver
 const DUTY = 'BabyKoala 值班中心（大安區信義路三段 153 號）';
 const DR_ORDERS = [
- {id:'n',date:'11/21（六）去程',fee:450,t:'8:10',time:'8:10 出發・約 50 分',stops:[[DUTY,'接托育員 林佳蓉','8:10','cg'],['青田街 7 巷 6 號','接 陳小安','8:30','kid'],['新生南路三段 22 號','接 黃宥辰','8:45','kid'],['和平 Kids-Care 館育兒友善園','送達據點','9:00','drop']],to:'和平 Kids-Care 館育兒友善園',cg:'林佳蓉',dist:'1.2 公里',summary:'值班中心 → 2 位小朋友（青田街／新生南路）'},
- {id:'a',date:'11/21（六）去程',fee:520,t:'8:40',time:'8:40 出發・約 50 分',stops:[[DUTY,'接托育員 陳美惠','8:40','cg'],['浦城街 9 巷 3 號','接 張語彤','9:00','kid'],['和平東路二段 76 號','接 吳以晴','9:10','kid'],['大安小古意歡樂園','送達據點','9:30','drop']],to:'大安小古意歡樂園',cg:'陳美惠',summary:'值班中心 → 2 位小朋友（浦城街／和平東路）'},
- {id:'b',date:'11/22（日）回程',fee:380,t:'16:40',time:'16:40 出發・約 45 分',stops:[[DUTY,'接托育員 林佳蓉','16:40','cg'],['大安親子館','接 李沐恩','17:00','kid'],['和平東路三段 1 巷','送 李沐恩 回家','17:20','drop']],to:'大安親子館 → 家',cg:'林佳蓉',summary:'值班中心 → 據點接 1 位小朋友 → 家'}
+ {id:'n',ts:new Date(2026,10,21,8,10).getTime(),date:'11/21（六）去程',fee:450,t:'8:10',time:'8:10 出發・約 50 分',stops:[[DUTY,'接托育員 林佳蓉','8:10','cg'],['青田街 7 巷 6 號','接 陳小安','8:30','kid'],['新生南路三段 22 號','接 黃宥辰','8:45','kid'],['和平 Kids-Care 館育兒友善園','送達據點','9:00','drop']],to:'和平 Kids-Care 館育兒友善園',cg:'林佳蓉',dist:'1.2 公里',summary:'值班中心 → 2 位小朋友（青田街／新生南路）'},
+ {id:'a',ts:new Date(2026,10,21,8,40).getTime(),date:'11/21（六）去程',fee:520,t:'8:40',time:'8:40 出發・約 50 分',stops:[[DUTY,'接托育員 陳美惠','8:40','cg'],['浦城街 9 巷 3 號','接 張語彤','9:00','kid'],['和平東路二段 76 號','接 吳以晴','9:10','kid'],['大安小古意歡樂園','送達據點','9:30','drop']],to:'大安小古意歡樂園',cg:'陳美惠',summary:'值班中心 → 2 位小朋友（浦城街／和平東路）'},
+ {id:'b',ts:new Date(2026,10,22,16,40).getTime(),date:'11/22（日）回程',fee:380,t:'16:40',time:'16:40 出發・約 45 分',stops:[[DUTY,'接托育員 林佳蓉','16:40','cg'],['大安親子館','接 李沐恩','17:00','kid'],['和平東路三段 1 巷','送 李沐恩 回家','17:20','drop']],to:'大安親子館 → 家',cg:'林佳蓉',summary:'值班中心 → 據點接 1 位小朋友 → 家'}
 ];
 const DR_TEMP = {id:'t',kind:'now',date:'11/21（六）臨時單・現在出發',fee:600,t:'14:40',time:'現在出發・約 45 分',stops:[[DUTY,'接托育員 林佳蓉','14:40','cg'],['金華街 120 巷 3 號','接 周芯妤','14:55','kid'],['和平東路二段 76 號','接 吳以晴','15:05','kid'],['和平 Kids-Care 館育兒友善園','送達據點','15:15','drop']],to:'和平 Kids-Care 館育兒友善園',cg:'林佳蓉',dist:'0.8 公里',summary:'值班中心 → 2 位小朋友（金華街／和平東路）'};
 DR_ORDERS.push(DR_TEMP);
@@ -827,13 +827,12 @@ Object.assign(ACT, {
   drAccept(el){ const id=el.dataset.a; const o=DR_ORDERS.find(x=>x.id===id); S.dr.accepted[id]=true; closeModal();
     if (id==='t'){ if (S.drScene===3) completeTask(3,'','driver'); render({hold:true});
       modal(`${mic('check')}<h3>接單成功！</h3><p>請先前往值班中心接托育員 ${o.cg}，再依序接 2 位小朋友，送到${o.to}。</p><button class="btn" data-act="drNavM" data-a="t">開始導航</button>`); return; }
-    if (S.drScene===2) completeTask(2,'','driver');
-    render({hold:true}); modal(`${mic('check')}<h3>接單成功！</h3><p>${o.date} ${o.t} 出發，記得先到值班中心接托育員 ${o.cg}。出發前一天會再提醒你。</p><button class="btn" data-act="drHome">回到首頁</button>`); },
+    render({hold:true}); modal(`${mic('check')}<h3>接單成功！</h3><p>${o.date} ${o.t} 出發，請先到值班中心接托育員 ${o.cg}，再依序接 ${o.stops.filter(x=>x[3]==='kid').length} 位小朋友，送到${o.to}。</p><button class="btn" data-act="drNavM" data-a="${o.id}">時間到了，開始導航</button><button class="btn out" data-act="drHome">稍後再說</button>`); },
   drHome(){ closeModal(); S.stack=[{n:'dr_home'}]; render(); },
   drNavM(el){ closeModal(); ACT.drNav(el); },
   drRoute(el){ const o=DR_ORDERS.find(x=>x.id===el.dataset.a); modal(`${mic('pin')}<h3>${o.date}路線</h3><div style="text-align:left;font-size:14px;margin-bottom:16px">${o.stops.map((s,k)=>`<div class="fee"><span>${k+1}. ${s[1]}</span><span class="muted">${s[0]}・${s[2]}</span></div>`).join('')}</div><button class="btn" data-act="close">關閉</button>`); },
-  drNav(el){ if (S.dr.navId!==el.dataset.a){ S.dr.navId=el.dataset.a; S.dr.stop=0; } if (el.dataset.a==='t' && S.drScene===3){ S.drScene=4; startTask(4,'driver'); } go('dr_nav',{id:el.dataset.a}); },
-  drNext(el){ const o=DR_ORDERS.find(x=>x.id===el.dataset.a); if (S.dr.stop>=o.stops.length-1){ S.dr.done[o.id]=true; S.dr.navId=null; if (o.id==='t') completeTask(4,'','driver'); S.stack=[{n:'dr_home'}]; render(); toast(`行程完成！收入 NT$ ${o.fee} 已入帳`); return; } S.dr.stop++; render(); }
+  drNav(el){ if (S.dr.navId!==el.dataset.a){ S.dr.navId=el.dataset.a; S.dr.stop=0; if (S.drScene===2 && el.dataset.a!=='t'){ const o0=DR_ORDERS.find(x=>x.id===el.dataset.a); if (o0.ts){ S.roleBase=o0.ts; S.roleStart=Date.now(); } } } if (el.dataset.a==='t' && S.drScene===3){ S.drScene=4; startTask(4,'driver'); } go('dr_nav',{id:el.dataset.a}); },
+  drNext(el){ const o=DR_ORDERS.find(x=>x.id===el.dataset.a); if (S.dr.stop>=o.stops.length-1){ S.dr.done[o.id]=true; S.dr.navId=null; if (o.id==='t') completeTask(4,'','driver'); const sc2 = o.id!=='t' && S.drScene===2; if (sc2) completeTask(2,'','driver'); S.stack=[{n:'dr_home'}]; render(); if (!sc2) toast(`行程完成！收入 NT$ ${o.fee} 已入帳`); return; } S.dr.stop++; render(); }
 });
 
 // ===== events
@@ -882,7 +881,7 @@ function presetRole(tk, n){ const o=trk(tk);
   if (n===1){ S[tk+'Reg']=false; if (tk==='caregiver'){ S.cg=null; S.cgScene=0; S.cgEnd=false; } else { S.dr=null; S.drScene=0; S.drEnd=false; } S.role=null; S.loginRole=tk; S.stack=[{n:'login'}]; return; }
   S[tk+'Reg']=true; S.role=tk;
   if (tk==='caregiver'){ S.cg=null; S.cgEnd=false; setCgScene(n); S.stack=[{n:'cg_home'}]; }
-  else { S.dr=null; S.drEnd=false; setDrScene(Math.min(n,3)); if (n>=3) S.dr.accepted.a=true; if (n===4){ S.dr.accepted.t=true; S.drScene=4; S.dr.navId='t'; S.dr.stop=0; S.stack=[{n:'dr_home'},{n:'dr_nav',p:{id:'t'}}]; } else S.stack=[{n:'dr_home'}]; } }
+  else { S.dr=null; S.drEnd=false; setDrScene(Math.min(n,3)); if (n>=3){ S.dr.accepted.a=true; S.dr.done.a=true; } if (n===4){ S.dr.accepted.t=true; S.drScene=4; S.dr.navId='t'; S.dr.stop=0; S.stack=[{n:'dr_home'},{n:'dr_nav',p:{id:'t'}}]; } else S.stack=[{n:'dr_home'}]; } }
 $('#panel').addEventListener('click', e=>{ if (e.target.id==='panel') return closePanel(); const b=e.target.closest('[data-p]'); if(!b) return; const a=b.dataset.p, m=$('#pmsg');
   if (a==='close') closePanel();
   if (a==='saveTester'){ S.session.tester=$('#pTester').value.trim(); save(); openPanel(); }
